@@ -15,8 +15,10 @@ public class MappingProfile : Profile
 
         CreateMap<Category, CategoryDto>();
 
-        CreateMap<Order, OrderDto>();
+        CreateMap<Order, OrderDto>()
+            .ForMember(d => d.Items, o => o.MapFrom(s => s.OrderItems));
         CreateMap<OrderItem, OrderItemDto>()
-            .ForMember(d => d.ProductName, o => o.MapFrom(s => s.Product.Name));
+            .ForMember(d => d.ProductName, o => o.MapFrom(s => s.Product.Name))
+            .ForMember(d => d.Subtotal, o => o.MapFrom(s => s.UnitPrice * s.Quantity));
     }
 }

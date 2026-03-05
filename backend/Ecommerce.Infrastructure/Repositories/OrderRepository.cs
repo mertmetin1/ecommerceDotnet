@@ -20,6 +20,13 @@ public class OrderRepository : IOrderRepository
             .ThenInclude(oi => oi.Product)
             .FirstOrDefaultAsync(o => o.Id == id);
 
+    public async Task<IEnumerable<Order>> GetAllAsync()
+        => await _context.Orders
+            .Include(o => o.OrderItems)
+            .ThenInclude(oi => oi.Product)
+            .OrderByDescending(o => o.CreatedAt)
+            .ToListAsync();
+
     public async Task<IEnumerable<Order>> GetByUserIdAsync(int userId)
         => await _context.Orders
             .Include(o => o.OrderItems)

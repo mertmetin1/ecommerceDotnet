@@ -1,4 +1,5 @@
 using ECommerce.Application.Interfaces;
+using ECommerce.Infrastructure.Data;
 using ECommerce.Infrastructure.Repositories;
 using ECommerce.Infrastructure.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +16,7 @@ public static class InfrastructureExtensions
         services.AddScoped<ICartRepository, CartRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<IJwtService, JwtService>();
+        services.AddScoped<DataSeeder>();
         return services;
     }
 }
