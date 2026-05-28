@@ -22,6 +22,7 @@ public class OrderRepository : IOrderRepository
 
     public async Task<IEnumerable<Order>> GetAllAsync()
         => await _context.Orders
+            .AsNoTracking()
             .Include(o => o.OrderItems)
             .ThenInclude(oi => oi.Product)
             .OrderByDescending(o => o.CreatedAt)
@@ -29,6 +30,7 @@ public class OrderRepository : IOrderRepository
 
     public async Task<IEnumerable<Order>> GetByUserIdAsync(int userId)
         => await _context.Orders
+            .AsNoTracking()
             .Include(o => o.OrderItems)
             .ThenInclude(oi => oi.Product)
             .Where(o => o.UserId == userId)

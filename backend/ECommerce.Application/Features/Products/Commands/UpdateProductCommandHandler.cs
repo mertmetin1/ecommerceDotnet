@@ -1,4 +1,5 @@
 using ECommerce.Application.Common.Exceptions;
+using ECommerce.Application.Common;
 using ECommerce.Application.Interfaces;
 using MediatR;
 
@@ -8,11 +9,16 @@ public class UpdateProductCommandHandler : IRequestHandler<UpdateProductCommand,
 {
     private readonly IProductRepository _productRepository;
     private readonly ICategoryRepository _categoryRepository;
+    private readonly ICacheService _cacheService;
 
-    public UpdateProductCommandHandler(IProductRepository productRepository, ICategoryRepository categoryRepository)
+    public UpdateProductCommandHandler(
+        IProductRepository productRepository,
+        ICategoryRepository categoryRepository,
+        ICacheService cacheService)
     {
         _productRepository = productRepository;
         _categoryRepository = categoryRepository;
+        _cacheService = cacheService;
     }
 
     public async Task<Unit> Handle(UpdateProductCommand request, CancellationToken cancellationToken)
@@ -31,6 +37,13 @@ public class UpdateProductCommandHandler : IRequestHandler<UpdateProductCommand,
         product.CategoryId = category.Id;
 
         await _productRepository.UpdateAsync(product);
+        await UpdateCatalogVersionAsync(cancellationToken);
         return Unit.Value;
+    }
+
+    private async Task UpdateCatalogVersionAsync(CancellationToken cancellationToken)
+    {
+        var currentVersion = await _cacheService.GetAsync<int?>(CacheKeys.CatalogVersion, cancellationToken) ?? 1;
+        await _cacheService.SetAsync(CacheKeys.CatalogVersion, currentVersion + 1, TimeSpan.FromDays(7), cancellationToken);
     }
 }

@@ -16,6 +16,7 @@ public class CategoryRepository : ICategoryRepository
 
     public async Task<IEnumerable<Category>> GetAllAsync()
         => await _context.Categories
+            .AsNoTracking()
             .OrderBy(c => c.Name)
             .ToListAsync();
 

@@ -39,6 +39,23 @@ public class AppDbContext : DbContext
             .HasIndex(u => u.Email)
             .IsUnique();
 
+        // Katalog sorgulari icin temel indexler
+        modelBuilder.Entity<Product>()
+            .HasIndex(p => p.Name);
+
+        modelBuilder.Entity<Product>()
+            .HasIndex(p => new { p.CategoryId, p.Price });
+
+        modelBuilder.Entity<Order>()
+            .HasIndex(o => new { o.UserId, o.CreatedAt });
+
+        modelBuilder.Entity<OrderItem>()
+            .HasIndex(oi => oi.OrderId);
+
+        modelBuilder.Entity<CartItem>()
+            .HasIndex(ci => new { ci.CartId, ci.ProductId })
+            .IsUnique();
+
         // Product.Price alanını decimal(18,2) hassasiyetinde tutar
         modelBuilder.Entity<Product>()
             .Property(p => p.Price)

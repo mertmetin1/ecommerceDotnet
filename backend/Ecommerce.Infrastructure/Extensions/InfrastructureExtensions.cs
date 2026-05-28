@@ -16,6 +16,9 @@ public static class InfrastructureExtensions
         services.AddScoped<ICartRepository, CartRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<IJwtService, JwtService>();
+        services.AddScoped<ICacheService, RedisCacheService>();
+        services.AddSingleton<IEventBus, RabbitMqEventBus>();
+        services.AddHostedService<OrderCreatedConsumer>();
         services.AddScoped<DataSeeder>();
         return services;
     }

@@ -10,14 +10,32 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
 
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
   api:
     build: ./backend
     ports:
       - "5000:8080"
     depends_on:
       - db
+      - redis
+      - rabbitmq
     environment:
       ConnectionStrings__DefaultConnection: "Host=db;Database=ecommerce;Username=postgres;Password=postgres123"
+      Redis__ConnectionString: "redis:6379"
+      RabbitMQ__Host: "rabbitmq"
+      RabbitMQ__Port: 5672
+      RabbitMQ__Username: "guest"
+      RabbitMQ__Password: "guest"
       JwtSettings__SecretKey: "docker-dev-secret-key-min-32-characters"
       ASPNETCORE_ENVIRONMENT: Development
 

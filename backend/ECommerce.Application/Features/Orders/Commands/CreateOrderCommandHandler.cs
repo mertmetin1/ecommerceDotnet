@@ -1,4 +1,5 @@
 using ECommerce.Application.Common.Exceptions;
+using ECommerce.Application.Common.Events;
 using ECommerce.Application.Interfaces;
 using ECommerce.Domain.Entities;
 using ECommerce.Domain.Enums;
@@ -12,15 +13,18 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Uni
     private readonly ICartRepository _cartRepository;
     private readonly IOrderRepository _orderRepository;
     private readonly IProductRepository _productRepository;
+    private readonly IEventBus _eventBus;
 
     public CreateOrderCommandHandler(
         ICartRepository cartRepository,
         IOrderRepository orderRepository,
-        IProductRepository productRepository)
+        IProductRepository productRepository,
+        IEventBus eventBus)
     {
         _cartRepository = cartRepository;
         _orderRepository = orderRepository;
         _productRepository = productRepository;
+        _eventBus = eventBus;
     }
 
     public async Task<Unit> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
@@ -75,6 +79,14 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Uni
 
         cart.Items.Clear();
         await _cartRepository.UpdateAsync(cart);
+
+        var orderCreatedEvent = new OrderCreatedEvent(
+            order.Id,
+            order.UserId,
+            order.TotalAmount,
+            order.CreatedAt);
+
+        await _eventBus.PublishAsync("order.created", orderCreatedEvent, cancellationToken);
 
         return Unit.Value;
     }
